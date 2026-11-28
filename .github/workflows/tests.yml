@@ -27,8 +27,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install pytest requests pytest-html
 
-      - name: Testlarni ishga tushirish
-        # Bu yerda pytest ga hisobot yaratish buyrug'i qo'shildi
+      - name: Testlarni ishga tushirish (Faqat Smoke)
+        # Agar jadval bo'yicha (schedule) ishlamayotgan bo'lsa, faqat smoke ni ishlat
+        if: github.event_name != 'schedule'
+        env:
+          BASE_URL: ${{ secrets.BASE_URL }}
+        run: pytest -v -m "smoke" --html=report.html --self-contained-html
+
+      - name: Barcha testlarni ishga tushirish (Tunda)
+        # Agar jadval bo'yicha ishlayotgan bo'lsa, hamma testlarni ishlat
+        if: github.event_name == 'schedule'
         env:
           BASE_URL: ${{ secrets.BASE_URL }}
         run: pytest -v --html=report.html --self-contained-html
