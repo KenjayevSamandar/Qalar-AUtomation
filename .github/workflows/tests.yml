@@ -29,6 +29,8 @@ jobs:
 
       - name: Testlarni ishga tushirish
         # Bu yerda pytest ga hisobot yaratish buyrug'i qo'shildi
+        env:
+          BASE_URL: ${{ secrets.BASE_URL }}
         run: pytest -v --html=report.html --self-contained-html
 
       - name: Test hisobotini yuklash (Artifact)
