@@ -5,25 +5,35 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch: # Qo'lda ishga tushirish uchun
+  schedule:
+    - cron: '0 2 * * *' # Har kuni tunda soat 02:00 da avtomatik ishlaydi
 
 jobs:
   test:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Kodni yuklab olish
-      uses: actions/checkout@v4
+      - name: Kodni yuklab olish
+        uses: actions/checkout@v4
 
-    - name: Python o'rnatish
-      uses: actions/setup-python@v5
-      with:
-        python-version: '3.11'
+      - name: Python o'rnatish
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
 
-    - name: Kutubxonalarni o'rnatish
-      run: |
-        python -m pip install --upgrade pip
-        pip install pytest requests pytest-html
+      - name: Kutubxonalarni o'rnatish
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest requests pytest-html
 
-    - name: Testlarni ishga tushirish
-      run: |
-        pytest -v
+      - name: Testlarni ishga tushirish
+        # Bu yerda pytest ga hisobot yaratish buyrug'i qo'shildi
+        run: pytest -v --html=report.html --self-contained-html
+
+      - name: Test hisobotini yuklash (Artifact)
+        uses: actions/upload-artifact@v4
+        if: always() # Testlar xato bo'lsa ham hisobotni saqlab qolish uchun
+        with:
+          name: pytest-report
+          path: report.html
